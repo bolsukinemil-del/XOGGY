@@ -1,0 +1,699 @@
+-- XOGGY CHEAT
+-- YouTube: XOGGY CHEAT
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "XoggyCheat"
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+if syn and syn.protect_gui then
+    syn.protect_gui(ScreenGui)
+elseif gethui then
+    ScreenGui.Parent = gethui()
+else
+    ScreenGui.Parent = game:GetService("CoreGui")
+end
+
+-- Основные переменные
+local UIS = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local TweenService = game:GetService("TweenService")
+
+-- Состояния
+local CheatState = {
+    MenuOpen = false,
+    Esp = {
+        Enabled = false,
+        Box = false,
+        Line = false,
+        Distance = false,
+        Skeleton = false,
+        Color = Color3.fromRGB(255, 0, 0)
+    },
+    Aim = {
+        Enabled = false,
+        Size = 100,
+        BodyPart = "Head",
+        Color = Color3.fromRGB(255, 255, 0)
+    },
+    Misc = {
+        Bhop = false,
+        Wallhack = false
+    }
+}
+
+-- Кнопка X
+local MainButton = Instance.new("TextButton")
+MainButton.Name = "XButton"
+MainButton.Size = UDim2.new(0, 50, 0, 50)
+MainButton.Position = UDim2.new(1, -70, 0.5, -25)
+MainButton.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+MainButton.TextColor3 = Color3.fromRGB(255, 0, 0)
+MainButton.Text = "X"
+MainButton.Font = Enum.Font.GothamBlack
+MainButton.TextSize = 24
+MainButton.ZIndex = 100
+MainButton.Parent = ScreenGui
+
+local buttonCorner = Instance.new("UICorner")
+buttonCorner.CornerRadius = UDim.new(1, 0)
+buttonCorner.Parent = MainButton
+
+local buttonStroke = Instance.new("UIStroke")
+buttonStroke.Color = Color3.fromRGB(255, 0, 0)
+buttonStroke.Thickness = 2
+buttonStroke.Parent = MainButton
+
+-- Меню
+local MenuFrame = Instance.new("Frame")
+MenuFrame.Name = "Menu"
+MenuFrame.Size = UDim2.new(0, 400, 0, 500)
+MenuFrame.Position = UDim2.new(1, 10, 0.5, -250)
+MenuFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+MenuFrame.BackgroundTransparency = 0.1
+MenuFrame.Visible = false
+MenuFrame.ZIndex = 50
+MenuFrame.Parent = ScreenGui
+
+local menuStroke = Instance.new("UIStroke")
+menuStroke.Color = Color3.fromRGB(255, 0, 0)
+menuStroke.Thickness = 2
+menuStroke.Parent = MenuFrame
+
+-- Заголовок
+local TitleFrame = Instance.new("Frame")
+TitleFrame.Size = UDim2.new(1, 0, 0, 40)
+TitleFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+TitleFrame.Parent = MenuFrame
+
+local titleLabel = Instance.new("TextLabel")
+titleLabel.Size = UDim2.new(1, -20, 1, 0)
+titleLabel.Position = UDim2.new(0, 10, 0, 0)
+titleLabel.BackgroundTransparency = 1
+titleLabel.Text = "XOGGY CHEAT"
+titleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+titleLabel.Font = Enum.Font.GothamBold
+titleLabel.TextSize = 20
+titleLabel.Parent = TitleFrame
+
+local youtubeLabel = Instance.new("TextLabel")
+youtubeLabel.Size = UDim2.new(1, -20, 1, 0)
+youtubeLabel.Position = UDim2.new(0, 10, 0, 0)
+youtubeLabel.BackgroundTransparency = 1
+youtubeLabel.Text = "YouTube: XOGGY CHEAT"
+youtubeLabel.TextColor3 = Color3.fromRGB(255, 0, 0)
+youtubeLabel.Font = Enum.Font.Gotham
+youtubeLabel.TextSize = 14
+youtubeLabel.TextXAlignment = Enum.TextXAlignment.Right
+youtubeLabel.Parent = TitleFrame
+
+-- Контейнер вкладок
+local TabContainer = Instance.new("Frame")
+TabContainer.Size = UDim2.new(1, -20, 1, -70)
+TabContainer.Position = UDim2.new(0, 10, 0, 50)
+TabContainer.BackgroundTransparency = 1
+TabContainer.Parent = MenuFrame
+
+-- Вкладки
+local Tabs = {}
+
+-- Вкладка ESP
+local EspTab = Instance.new("ScrollingFrame")
+EspTab.Size = UDim2.new(1, 0, 1, 0)
+EspTab.BackgroundTransparency = 1
+EspTab.ScrollBarThickness = 0
+EspTab.Visible = true
+EspTab.Parent = TabContainer
+
+local espLayout = Instance.new("UIListLayout")
+espLayout.Padding = UDim.new(0, 10)
+espLayout.Parent = EspTab
+
+-- Функция создания переключателя
+local function CreateToggle(name, text, state, order, callback)
+    local frame = Instance.new("Frame")
+    frame.Size = UDim2.new(1, 0, 0, 30)
+    frame.BackgroundTransparency = 1
+    frame.LayoutOrder = order
+    frame.Parent = EspTab
+    
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(0.7, -10, 1, 0)
+    label.BackgroundTransparency = 1
+    label.Text = text
+    label.TextColor3 = Color3.fromRGB(255, 255, 255)
+    label.Font = Enum.Font.Gotham
+    label.TextSize = 16
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    label.Parent = frame
+    
+    local toggle = Instance.new("TextButton")
+    toggle.Size = UDim2.new(0.3, 0, 1, 0)
+    toggle.Position = UDim2.new(0.7, 10, 0, 0)
+    toggle.BackgroundColor3 = state and Color3.fromRGB(0, 255, 0) or Color3.fromRGB(255, 0, 0)
+    toggle.Text = state and "ON" or "OFF"
+    toggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+    toggle.Font = Enum.Font.GothamBold
+    toggle.TextSize = 14
+    toggle.Parent = frame
+    
+    toggle.MouseButton1Click:Connect(function()
+        state = not state
+        toggle.BackgroundColor3 = state and Color3.fromRGB(0, 255, 0) or Color3.fromRGB(255, 0, 0)
+        toggle.Text = state and "ON" or "OFF"
+        if callback then callback(state) end
+    end)
+    
+    return {Frame = frame, Toggle = toggle, State = state}
+end
+
+-- ESP тогглы
+local espToggle = CreateToggle("Esp", "ESP", CheatState.Esp.Enabled, 1, function(state)
+    CheatState.Esp.Enabled = state
+end)
+
+local espBoxToggle = CreateToggle("EspBox", "ESP Box", CheatState.Esp.Box, 2, function(state)
+    CheatState.Esp.Box = state
+end)
+
+local espLineToggle = CreateToggle("EspLine", "ESP Line", CheatState.Esp.Line, 3, function(state)
+    CheatState.Esp.Line = state
+end)
+
+local espDistanceToggle = CreateToggle("EspDistance", "ESP Distance", CheatState.Esp.Distance, 4, function(state)
+    CheatState.Esp.Distance = state
+end)
+
+local espSkeletonToggle = CreateToggle("EspSkeleton", "ESP Skeleton", CheatState.Esp.Skeleton, 5, function(state)
+    CheatState.Esp.Skeleton = state
+end)
+
+-- Выбор цвета ESP
+local colorFrame = Instance.new("Frame")
+colorFrame.Size = UDim2.new(1, 0, 0, 40)
+colorFrame.BackgroundTransparency = 1
+colorFrame.LayoutOrder = 6
+colorFrame.Parent = EspTab
+
+local colorLabel = Instance.new("TextLabel")
+colorLabel.Size = UDim2.new(0.7, -10, 1, 0)
+colorLabel.BackgroundTransparency = 1
+colorLabel.Text = "ESP Color"
+colorLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+colorLabel.Font = Enum.Font.Gotham
+colorLabel.TextSize = 16
+colorLabel.TextXAlignment = Enum.TextXAlignment.Left
+colorLabel.Parent = colorFrame
+
+local colorButton = Instance.new("TextButton")
+colorButton.Size = UDim2.new(0.3, 0, 1, 0)
+colorButton.Position = UDim2.new(0.7, 10, 0, 0)
+colorButton.BackgroundColor3 = CheatState.Esp.Color
+colorButton.Text = ""
+colorButton.Parent = colorFrame
+
+-- Вкладка AIM
+local AimTab = Instance.new("ScrollingFrame")
+AimTab.Size = UDim2.new(1, 0, 1, 0)
+AimTab.BackgroundTransparency = 1
+AimTab.ScrollBarThickness = 0
+AimTab.Visible = false
+AimTab.Parent = TabContainer
+
+local aimLayout = Instance.new("UIListLayout")
+aimLayout.Padding = UDim.new(0, 10)
+aimLayout.Parent = AimTab
+
+-- AIM тогглы
+local aimToggle = CreateToggle("Aim", "Aim Assist", CheatState.Aim.Enabled, 1, function(state)
+    CheatState.Aim.Enabled = state
+end)
+
+-- Размер прицела
+local sizeFrame = Instance.new("Frame")
+sizeFrame.Size = UDim2.new(1, 0, 0, 40)
+sizeFrame.BackgroundTransparency = 1
+sizeFrame.LayoutOrder = 2
+sizeFrame.Parent = AimTab
+
+local sizeLabel = Instance.new("TextLabel")
+sizeLabel.Size = UDim2.new(0.7, -10, 1, 0)
+sizeLabel.BackgroundTransparency = 1
+sizeLabel.Text = "Crosshair Size"
+sizeLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+sizeLabel.Font = Enum.Font.Gotham
+sizeLabel.TextSize = 16
+sizeLabel.TextXAlignment = Enum.TextXAlignment.Left
+sizeLabel.Parent = sizeFrame
+
+local sizeButton = Instance.new("TextButton")
+sizeButton.Size = UDim2.new(0.3, 0, 1, 0)
+sizeButton.Position = UDim2.new(0.7, 10, 0, 0)
+sizeButton.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+sizeButton.Text = CheatState.Aim.Size
+sizeButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+sizeButton.Font = Enum.Font.Gotham
+sizeButton.TextSize = 14
+sizeButton.Parent = sizeFrame
+
+-- Часть тела
+local bodyFrame = Instance.new("Frame")
+bodyFrame.Size = UDim2.new(1, 0, 0, 40)
+bodyFrame.BackgroundTransparency = 1
+bodyFrame.LayoutOrder = 3
+bodyFrame.Parent = AimTab
+
+local bodyLabel = Instance.new("TextLabel")
+bodyLabel.Size = UDim2.new(0.7, -10, 1, 0)
+bodyLabel.BackgroundTransparency = 1
+bodyLabel.Text = "Body Part"
+bodyLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+bodyLabel.Font = Enum.Font.Gotham
+bodyLabel.TextSize = 16
+bodyLabel.TextXAlignment = Enum.TextXAlignment.Left
+bodyLabel.Parent = bodyFrame
+
+local bodyButton = Instance.new("TextButton")
+bodyButton.Size = UDim2.new(0.3, 0, 1, 0)
+bodyButton.Position = UDim2.new(0.7, 10, 0, 0)
+bodyButton.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+bodyButton.Text = CheatState.Aim.BodyPart
+bodyButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+bodyButton.Font = Enum.Font.Gotham
+bodyButton.TextSize = 14
+bodyButton.Parent = bodyFrame
+
+-- Цвет прицела
+local aimColorFrame = Instance.new("Frame")
+aimColorFrame.Size = UDim2.new(1, 0, 0, 40)
+aimColorFrame.BackgroundTransparency = 1
+aimColorFrame.LayoutOrder = 4
+aimColorFrame.Parent = AimTab
+
+local aimColorLabel = Instance.new("TextLabel")
+aimColorLabel.Size = UDim2.new(0.7, -10, 1, 0)
+aimColorLabel.BackgroundTransparency = 1
+aimColorLabel.Text = "Crosshair Color"
+aimColorLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+aimColorLabel.Font = Enum.Font.Gotham
+aimColorLabel.TextSize = 16
+aimColorLabel.TextXAlignment = Enum.TextXAlignment.Left
+aimColorLabel.Parent = aimColorFrame
+
+local aimColorButton = Instance.new("TextButton")
+aimColorButton.Size = UDim2.new(0.3, 0, 1, 0)
+aimColorButton.Position = UDim2.new(0.7, 10, 0, 0)
+aimColorButton.BackgroundColor3 = CheatState.Aim.Color
+aimColorButton.Text = ""
+aimColorButton.Parent = aimColorFrame
+
+-- Вкладка Misc
+local MiscTab = Instance.new("ScrollingFrame")
+MiscTab.Size = UDim2.new(1, 0, 1, 0)
+MiscTab.BackgroundTransparency = 1
+MiscTab.ScrollBarThickness = 0
+MiscTab.Visible = false
+MiscTab.Parent = TabContainer
+
+local miscLayout = Instance.new("UIListLayout")
+miscLayout.Padding = UDim.new(0, 10)
+miscLayout.Parent = MiscTab
+
+-- MISC тогглы
+local bhopToggle = CreateToggle("Bhop", "Bunny Hop", CheatState.Misc.Bhop, 1, function(state)
+    CheatState.Misc.Bhop = state
+end)
+
+local wallhackToggle = CreateToggle("Wallhack", "Wallhack", CheatState.Misc.Wallhack, 2, function(state)
+    CheatState.Misc.Wallhack = state
+end)
+
+-- Телепорт
+local tpFrame = Instance.new("Frame")
+tpFrame.Size = UDim2.new(1, 0, 0, 150)
+tpFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+tpFrame.LayoutOrder = 3
+tpFrame.Parent = MiscTab
+
+local tpLabel = Instance.new("TextLabel")
+tpLabel.Size = UDim2.new(1, -20, 0, 30)
+tpLabel.Position = UDim2.new(0, 10, 0, 5)
+tpLabel.BackgroundTransparency = 1
+tpLabel.Text = "Teleport to Player:"
+tpLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+tpLabel.Font = Enum.Font.Gotham
+tpLabel.TextSize = 16
+tpLabel.TextXAlignment = Enum.TextXAlignment.Left
+tpLabel.Parent = tpFrame
+
+local playersFrame = Instance.new("ScrollingFrame")
+playersFrame.Size = UDim2.new(1, -20, 0, 100)
+playersFrame.Position = UDim2.new(0, 10, 0, 40)
+playersFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+playersFrame.ScrollBarThickness = 5
+playersFrame.Parent = tpFrame
+
+local playersLayout = Instance.new("UIListLayout")
+playersLayout.Parent = playersFrame
+
+-- Нижние кнопки вкладок
+local TabButtons = Instance.new("Frame")
+TabButtons.Size = UDim2.new(1, -20, 0, 40)
+TabButtons.Position = UDim2.new(0, 10, 1, -50)
+TabButtons.BackgroundTransparency = 1
+TabButtons.Parent = MenuFrame
+
+local tabLayout = Instance.new("UIGridLayout")
+tabLayout.CellSize = UDim2.new(0.33, -10, 1, 0)
+tabLayout.CellPadding = UDim2.new(0, 10, 0, 0)
+tabLayout.Parent = TabButtons
+
+local function SwitchTab(tabName)
+    EspTab.Visible = false
+    AimTab.Visible = false
+    MiscTab.Visible = false
+    
+    if tabName == "Esp" then
+        EspTab.Visible = true
+    elseif tabName == "Aim" then
+        AimTab.Visible = true
+    elseif tabName == "Misc" then
+        MiscTab.Visible = true
+    end
+end
+
+local tabs = {"Esp", "Aim", "Misc"}
+for i, tabName in ipairs(tabs) do
+    local tabButton = Instance.new("TextButton")
+    tabButton.Size = UDim2.new(1, 0, 1, 0)
+    tabButton.BackgroundColor3 = tabName == "Esp" and Color3.fromRGB(255, 0, 0) or Color3.fromRGB(60, 60, 60)
+    tabButton.Text = tabName
+    tabButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+    tabButton.Font = Enum.Font.GothamBold
+    tabButton.TextSize = 16
+    tabButton.Parent = TabButtons
+    
+    tabButton.MouseButton1Click:Connect(function()
+        SwitchTab(tabName)
+        for _, btn in ipairs(TabButtons:GetChildren()) do
+            if btn:IsA("TextButton") then
+                btn.BackgroundColor3 = btn == tabButton and Color3.fromRGB(255, 0, 0) or Color3.fromRGB(60, 60, 60)
+            end
+        end
+    end)
+end
+
+-- Функции для кнопок
+sizeButton.MouseButton1Click:Connect(function()
+    local sizes = {50, 100, 150, 200}
+    local desc = {"Small", "Medium", "Large", "Giant"}
+    local current = CheatState.Aim.Size
+    
+    for i, size in ipairs(sizes) do
+        if current == size then
+            local nextIndex = i % #sizes + 1
+            CheatState.Aim.Size = sizes[nextIndex]
+            sizeButton.Text = sizes[nextIndex]
+            break
+        end
+    end
+end)
+
+bodyButton.MouseButton1Click:Connect(function()
+    local parts = {"Head", "Body", "Legs"}
+    local current = CheatState.Aim.BodyPart
+    
+    for i, part in ipairs(parts) do
+        if current == part then
+            local nextIndex = i % #parts + 1
+            CheatState.Aim.BodyPart = parts[nextIndex]
+            bodyButton.Text = parts[nextIndex]
+            break
+        end
+    end
+end)
+
+-- Анимации
+MainButton.MouseButton1Click:Connect(function()
+    CheatState.MenuOpen = not CheatState.MenuOpen
+    
+    if CheatState.MenuOpen then
+        MenuFrame.Visible = true
+        TweenService:Create(MenuFrame, TweenInfo.new(0.3), {Position = UDim2.new(1, -410, 0.5, -250)}):Play()
+        TweenService:Create(MainButton, TweenInfo.new(0.3), {BackgroundTransparency = 0.5}):Play()
+    else
+        TweenService:Create(MenuFrame, TweenInfo.new(0.3), {Position = UDim2.new(1, 10, 0.5, -250)}):Play()
+        TweenService:Create(MainButton, TweenInfo.new(0.3), {BackgroundTransparency = 0}):Play()
+        wait(0.3)
+        MenuFrame.Visible = false
+    end
+end)
+
+-- Перетаскивание кнопки
+local dragging = false
+local dragInput
+local dragStart
+local startPos
+
+local function UpdateButton(input)
+    local delta = input.Position - dragStart
+    MainButton.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+end
+
+MainButton.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragStart = input.Position
+        startPos = MainButton.Position
+        
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
+    end
+end)
+
+MainButton.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseMovement then
+        dragInput = input
+    end
+end)
+
+UIS.InputChanged:Connect(function(input)
+    if input == dragInput and dragging then
+        UpdateButton(input)
+    end
+end)
+
+-- Визуализация ESP
+local espObjects = {}
+
+local function CreateEsp(player)
+    if player == LocalPlayer then return end
+    
+    local esp = {}
+    
+    -- Подсветка
+    esp.Highlight = Instance.new("Highlight")
+    esp.Highlight.FillColor = CheatState.Esp.Color
+    esp.Highlight.OutlineColor = CheatState.Esp.Color
+    esp.Highlight.FillTransparency = 0.7
+    esp.Highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+    esp.Highlight.Enabled = CheatState.Esp.Enabled
+    
+    -- Box
+    esp.Box = Instance.new("BoxHandleAdornment")
+    esp.Box.Color3 = CheatState.Esp.Color
+    esp.Box.Transparency = 0.7
+    esp.Box.AlwaysOnTop = true
+    esp.Box.Size = Vector3.new(4, 6, 4)
+    esp.Box.ZIndex = 10
+    esp.Box.Adornee = nil
+    
+    -- Линия
+    esp.Line = Instance.new("Beam")
+    esp.Line.Color = ColorSequence.new(CheatState.Esp.Color)
+    esp.Line.Width0 = 0.1
+    esp.Line.Width1 = 0.1
+    esp.Line.FaceCamera = true
+    
+    -- Дистанция
+    esp.DistanceLabel = Instance.new("BillboardGui")
+    esp.DistanceLabel.Size = UDim2.new(0, 100, 0, 40)
+    esp.DistanceLabel.StudsOffset = Vector3.new(0, 4, 0)
+    esp.DistanceLabel.AlwaysOnTop = true
+    
+    local distanceText = Instance.new("TextLabel")
+    distanceText.Size = UDim2.new(1, 0, 1, 0)
+    distanceText.BackgroundTransparency = 1
+    distanceText.TextColor3 = CheatState.Esp.Color
+    distanceText.TextStrokeTransparency = 0
+    distanceText.Font = Enum.Font.GothamBold
+    distanceText.TextSize = 18
+    distanceText.Parent = esp.DistanceLabel
+    
+    -- Скелет
+    esp.SkeletonParts = {}
+    
+    espObjects[player] = esp
+end
+
+-- AIM визуализация
+local aimCircle = Instance.new("Frame")
+aimCircle.Size = UDim2.new(0, CheatState.Aim.Size, 0, CheatState.Aim.Size)
+aimCircle.Position = UDim2.new(0.5, -CheatState.Aim.Size/2, 0.5, -CheatState.Aim.Size/2)
+aimCircle.BackgroundColor3 = CheatState.Aim.Color
+aimCircle.BackgroundTransparency = 0.5
+aimCircle.Visible = false
+aimCircle.Parent = ScreenGui
+
+local circleCorner = Instance.new("UICorner")
+circleCorner.CornerRadius = UDim.new(1, 0)
+circleCorner.Parent = aimCircle
+
+local circleStroke = Instance.new("UIStroke")
+circleStroke.Color = Color3.fromRGB(255, 255, 255)
+circleStroke.Thickness = 2
+circleStroke.Parent = aimCircle
+
+-- Основной цикл
+RunService.RenderStepped:Connect(function()
+    -- AIM круг
+    aimCircle.Visible = CheatState.Aim.Enabled
+    aimCircle.Size = UDim2.new(0, CheatState.Aim.Size, 0, CheatState.Aim.Size)
+    aimCircle.Position = UDim2.new(0.5, -CheatState.Aim.Size/2, 0.5, -CheatState.Aim.Size/2)
+    aimCircle.BackgroundColor3 = CheatState.Aim.Color
+    
+    -- Обновление ESP
+    for player, esp in pairs(espObjects) do
+        if player and player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+            local character = player.Character
+            local root = character.HumanoidRootPart
+            
+            -- Подсветка
+            if esp.Highlight then
+                esp.Highlight.Enabled = CheatState.Esp.Enabled
+                esp.Highlight.FillColor = CheatState.Esp.Color
+                esp.Highlight.OutlineColor = CheatState.Esp.Color
+                esp.Highlight.Adornee = character
+                esp.Highlight.Parent = character
+            end
+            
+            -- Box
+            if esp.Box then
+                esp.Box.Adornee = root
+                esp.Box.Visible = CheatState.Esp.Enabled and CheatState.Esp.Box
+                esp.Box.Color3 = CheatState.Esp.Color
+                esp.Box.Parent = root
+            end
+            
+            -- Линия
+            if esp.Line then
+                if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+                    local localRoot = LocalPlayer.Character.HumanoidRootPart
+                    esp.Line.Attachment0 = Instance.new("Attachment", localRoot)
+                    esp.Line.Attachment1 = Instance.new("Attachment", root)
+                    esp.Line.Visible = CheatState.Esp.Enabled and CheatState.Esp.Line
+                    esp.Line.Color = ColorSequence.new(CheatState.Esp.Color)
+                    esp.Line.Parent = workspace
+                end
+            end
+            
+            -- Дистанция
+            if esp.DistanceLabel and LocalPlayer.Character then
+                local distance = (root.Position - LocalPlayer.Character.HumanoidRootPart.Position).Magnitude
+                distanceText.Text = math.floor(distance) .. "m"
+                esp.DistanceLabel.Enabled = CheatState.Esp.Enabled and CheatState.Esp.Distance
+                esp.DistanceLabel.Parent = root
+            end
+        else
+            -- Очистка если игрока нет
+            for _, obj in pairs(esp) do
+                if obj then
+                    obj:Destroy()
+                end
+            end
+            espObjects[player] = nil
+        end
+    end
+    
+    -- BHop
+    if CheatState.Misc.Bhop and LocalPlayer.Character then
+        local humanoid = LocalPlayer.Character:FindFirstChild("Humanoid")
+        if humanoid and humanoid.FloorMaterial ~= Enum.Material.Air then
+            humanoid.Jump = true
+        end
+    end
+    
+    -- Wallhack
+    if CheatState.Misc.Wallhack and LocalPlayer.Character then
+        local root = LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+        if root then
+            root.CanCollide = false
+        end
+    end
+end)
+
+-- Инициализация ESP для всех игроков
+for _, player in ipairs(Players:GetPlayers()) do
+    if player ~= LocalPlayer then
+        CreateEsp(player)
+    end
+end
+
+Players.PlayerAdded:Connect(function(player)
+    wait(1)
+    if player ~= LocalPlayer then
+        CreateEsp(player)
+    end
+end)
+
+Players.PlayerRemoving:Connect(function(player)
+    if espObjects[player] then
+        for _, obj in pairs(espObjects[player]) do
+            if obj then
+                obj:Destroy()
+            end
+        end
+        espObjects[player] = nil
+    end
+end)
+
+-- Обновление списка игроков для телепорта
+local function UpdatePlayersList()
+    for _, child in ipairs(playersFrame:GetChildren()) do
+        if child:IsA("TextButton") then
+            child:Destroy()
+        end
+    end
+    
+    for _, player in ipairs(Players:GetPlayers()) do
+        if player ~= LocalPlayer then
+            local playerButton = Instance.new("TextButton")
+            playerButton.Size = UDim2.new(1, 0, 0, 30)
+            playerButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+            playerButton.Text = player.Name
+            playerButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+            playerButton.Font = Enum.Font.Gotham
+            playerButton.TextSize = 14
+            playerButton.Parent = playersFrame
+            
+            playerButton.MouseButton1Click:Connect(function()
+                if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+                    LocalPlayer.Character:SetPrimaryPartCFrame(
+                        player.Character.HumanoidRootPart.CFrame * CFrame.new(0, 0, 3)
+                    )
+                end
+            end)
+        end
+    end
+end
+
+UpdatePlayersList()
+Players.PlayerAdded:Connect(UpdatePlayersList)
+Players.PlayerRemoving:Connect(UpdatePlayersList)
+
+print("XOGGY CHEAT loaded successfully!")
+print("YouTube: XOGGY CHEAT")
